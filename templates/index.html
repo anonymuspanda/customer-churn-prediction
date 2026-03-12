@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Churn Prediction</title>
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f6f9;
+            text-align:center;
+            margin: 0;
+            padding: 20px;
+        }
+        .container{
+            max-width: 800px;
+            margin:auto;
+            background:white;
+            padding:30px;
+            border-radius:10px;
+            box-shadow:0 0 10px rgba(0,0,0,0.1);
+        }
+        h2{
+            color:#333;
+        }
+        input, select{
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border:1px solid #ccc;
+            border-radius:5px;
+            box-sizing: border-box;
+        }
+        .form-row {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        button{
+            background:#4CAF50;
+            color:white;
+            padding:12px 25px;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+            font-size:16px;
+            width: 100%;
+            margin-top: 20px;
+        }
+        button:hover{
+            background:#45a049;
+        }
+        .result{
+            margin-top:30px;
+            padding: 20px;
+            background: #e8f5e9;
+            border-radius:10px;
+            text-align: left;
+        }
+        .result p{
+            font-size:18px;
+            margin: 10px 0;
+        }
+        .result .prediction {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        .result .risk-high { color: #c62828; }
+        .result .risk-medium { color: #f57c00; }
+        .result .risk-low { color: #2e7d32; }
+        
+        table{
+            margin:30px auto;
+            border-collapse:collapse;
+            width:100%;
+        }
+        th{
+            background:#4CAF50;
+            color: white;
+            padding:12px;
+        }
+        td{
+            padding:12px;
+            border-bottom:1px solid #ddd;
+        }
+        tr:hover{
+            background:#f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2> Customer Churn Prediction System</h2>
+        
+        <form action="/predict" method="post">
+            <div class="form-row">
+                <label>Gender:</label>
+                <select name="gender" required>
+                    <option value="Female" {% if form_data and form_data.get('gender') == "Female" %}selected{% endif %}>Female</option>
+                    <option value="Male" {% if form_data and form_data.get('gender') == "Male" %}selected{% endif %}>Male</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Senior Citizen:</label>
+                <select name="senior" required>
+                    <option value="0" {% if form_data and form_data.get('SeniorCitizen') == 0 %}selected{% endif %}>No</option>
+                    <option value="1" {% if form_data and form_data.get('SeniorCitizen') == 1 %}selected{% endif %}>Yes</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Has Partner:</label>
+                <select name="partner" required>
+                    <option value="Yes" {% if form_data and form_data.get('Partner') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('Partner') == "No" %}selected{% endif %}>No</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Has Dependents:</label>
+                <select name="dependents" required>
+                    <option value="Yes" {% if form_data and form_data.get('Dependents') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('Dependents') == "No" %}selected{% endif %}>No</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Tenure (months):</label>
+                <input type="number" name="tenure" min="0" step="1" placeholder="Enter tenure in months" value="{% if form_data %}{{ form_data.get('tenure','') }}{% endif %}" required>
+            </div>
+
+            <div class="form-row">
+                <label>Phone Service:</label>
+                <select name="phone" required>
+                    <option value="Yes" {% if form_data and form_data.get('PhoneService') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('PhoneService') == "No" %}selected{% endif %}>No</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Multiple Lines:</label>
+                <select name="multiple" required>
+                    <option value="Yes" {% if form_data and form_data.get('MultipleLines') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('MultipleLines') == "No" %}selected{% endif %}>No</option>
+                    <option value="No phone service" {% if form_data and form_data.get('MultipleLines') == "No phone service" %}selected{% endif %}>No Phone Service</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Internet Service:</label>
+                <select name="internet" required>
+                    <option value="DSL" {% if form_data and form_data.get('InternetService') == "DSL" %}selected{% endif %}>DSL</option>
+                    <option value="Fiber optic" {% if form_data and form_data.get('InternetService') == "Fiber optic" %}selected{% endif %}>Fiber Optic</option>
+                    <option value="No" {% if form_data and form_data.get('InternetService') == "No" %}selected{% endif %}>No Internet</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Online Security:</label>
+                <select name="security" required>
+                    <option value="Yes" {% if form_data and form_data.get('OnlineSecurity') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('OnlineSecurity') == "No" %}selected{% endif %}>No</option>
+                    <option value="No internet service" {% if form_data and form_data.get('OnlineSecurity') == "No internet service" %}selected{% endif %}>No Internet Service</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Online Backup:</label>
+                <select name="backup" required>
+                    <option value="Yes" {% if form_data and form_data.get('OnlineBackup') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('OnlineBackup') == "No" %}selected{% endif %}>No</option>
+                    <option value="No internet service" {% if form_data and form_data.get('OnlineBackup') == "No internet service" %}selected{% endif %}>No Internet Service</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Device Protection:</label>
+                <select name="protection" required>
+                    <option value="Yes" {% if form_data and form_data.get('DeviceProtection') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('DeviceProtection') == "No" %}selected{% endif %}>No</option>
+                    <option value="No internet service" {% if form_data and form_data.get('DeviceProtection') == "No internet service" %}selected{% endif %}>No Internet Service</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Tech Support:</label>
+                <select name="support" required>
+                    <option value="Yes" {% if form_data and form_data.get('TechSupport') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('TechSupport') == "No" %}selected{% endif %}>No</option>
+                    <option value="No internet service" {% if form_data and form_data.get('TechSupport') == "No internet service" %}selected{% endif %}>No Internet Service</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Streaming TV:</label>
+                <select name="tv" required>
+                    <option value="Yes" {% if form_data and form_data.get('StreamingTV') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('StreamingTV') == "No" %}selected{% endif %}>No</option>
+                    <option value="No internet service" {% if form_data and form_data.get('StreamingTV') == "No internet service" %}selected{% endif %}>No Internet Service</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Streaming Movies:</label>
+                <select name="movies" required>
+                    <option value="Yes" {% if form_data and form_data.get('StreamingMovies') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('StreamingMovies') == "No" %}selected{% endif %}>No</option>
+                    <option value="No internet service" {% if form_data and form_data.get('StreamingMovies') == "No internet service" %}selected{% endif %}>No Internet Service</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Paperless Billing:</label>
+                <select name="billing" required>
+                    <option value="Yes" {% if form_data and form_data.get('PaperlessBilling') == "Yes" %}selected{% endif %}>Yes</option>
+                    <option value="No" {% if form_data and form_data.get('PaperlessBilling') == "No" %}selected{% endif %}>No</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Payment Method:</label>
+                <select name="payment" required>
+                    <option value="Electronic check" {% if form_data and form_data.get('PaymentMethod') == "Electronic check" %}selected{% endif %}>Electronic Check</option>
+                    <option value="Mailed check" {% if form_data and form_data.get('PaymentMethod') == "Mailed check" %}selected{% endif %}>Mailed Check</option>
+                    <option value="Bank transfer (automatic)" {% if form_data and form_data.get('PaymentMethod') == "Bank transfer (automatic)" %}selected{% endif %}>Bank Transfer</option>
+                    <option value="Credit card (automatic)" {% if form_data and form_data.get('PaymentMethod') == "Credit card (automatic)" %}selected{% endif %}>Credit Card</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Contract Type:</label>
+                <select name="contract" required>
+                    <option value="Month-to-month" {% if form_data and form_data.get('Contract') == "Month-to-month" %}selected{% endif %}>Month to Month</option>
+                    <option value="One year" {% if form_data and form_data.get('Contract') == "One year" %}selected{% endif %}>One Year</option>
+                    <option value="Two year" {% if form_data and form_data.get('Contract') == "Two year" %}selected{% endif %}>Two Year</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Monthly Charges ($):</label>
+                <input type="number" step="0.01" name="monthly" placeholder="Enter monthly charges" value="{% if form_data %}{{ form_data.get('MonthlyCharges','') }}{% endif %}" required>
+            </div>
+
+            <div class="form-row">
+                <label>Total Charges ($):</label>
+                <input type="number" step="0.01" name="total" placeholder="Enter total charges" value="{% if form_data %}{{ form_data.get('TotalCharges','') }}{% endif %}" required>
+            </div>
+
+            <button type="submit"> Predict Churn </button>
+        </form>
+
+        {% if prediction %}
+        <div class="result">
+            <p class="prediction">{{ prediction }}</p>
+            <p><strong>Probability of Churn:</strong> {{ probability }}%</p>
+            <p>
+                <strong>Risk Level:</strong> 
+                <span class="risk-{{ risk|lower }}">{{ risk }}</span>
+            </p>
+        </div>
+        {% endif %}
+
+        {% if features %}
+        <h3> Top 5 Factors Influencing Churn </h3>
+        <table>
+            <tr>
+                <th>Feature</th>
+                <th>Importance (%)</th>
+            </tr>
+            {% for feature in features %}
+            <tr>
+                <td><strong>{{ feature[0] }}</strong></td>
+                <td>{{ feature[1] }}%</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% endif %}
+    </div>
+</body>
+</html>
